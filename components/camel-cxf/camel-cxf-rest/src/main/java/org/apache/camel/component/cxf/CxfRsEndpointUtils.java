@@ -33,10 +33,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 
-public final class CxfEndpointUtils {
-    private static final Logger LOG = LoggerFactory.getLogger(CxfEndpointUtils.class);
+public final class CxfRsEndpointUtils {
+    private static final Logger LOG = LoggerFactory.getLogger(CxfRsEndpointUtils.class);
 
-    private CxfEndpointUtils() {
+    private CxfRsEndpointUtils() {
         // not constructed
     }
 

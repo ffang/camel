@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.cxf.transport;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -152,7 +151,7 @@ public class CamelDestinationTest extends CamelTransportTestSupport {
     }
 
     private void verifyReceivedMessage(Message inMessage, String content) throws IOException {
-        ByteArrayInputStream bis = (ByteArrayInputStream) inMessage.getContent(InputStream.class);
+        InputStream bis =  inMessage.getContent(InputStream.class);
         byte bytes[] = new byte[bis.available()];
         bis.read(bytes);
         String reponse = new String(bytes);

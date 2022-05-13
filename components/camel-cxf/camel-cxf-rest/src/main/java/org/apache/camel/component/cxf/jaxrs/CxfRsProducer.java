@@ -42,7 +42,7 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
-import org.apache.camel.component.cxf.CxfEndpointUtils;
+import org.apache.camel.component.cxf.CxfRsEndpointUtils;
 import org.apache.camel.component.cxf.CxfOperationException;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.http.base.cookie.CookieHandler;
@@ -131,7 +131,7 @@ public class CxfRsProducer extends DefaultAsyncProducer {
 
     protected void invokeAsyncHttpClient(Exchange exchange, final AsyncCallback callback) throws Exception {
         Message inMessage = exchange.getIn();
-        JAXRSClientFactoryBean cfb = clientFactoryBeanCache.get(CxfEndpointUtils
+        JAXRSClientFactoryBean cfb = clientFactoryBeanCache.get(CxfRsEndpointUtils
                 .getEffectiveAddress(exchange, ((CxfRsEndpoint) getEndpoint()).getAddress()));
         Bus bus = ((CxfRsEndpoint) getEndpoint()).getBus();
         // We need to apply the bus setting from the CxfRsEndpoint which is not use the default bus
@@ -197,7 +197,7 @@ public class CxfRsProducer extends DefaultAsyncProducer {
         String methodName = inMessage.getHeader(CxfConstants.OPERATION_NAME, String.class);
         Client target;
 
-        JAXRSClientFactoryBean cfb = clientFactoryBeanCache.get(CxfEndpointUtils
+        JAXRSClientFactoryBean cfb = clientFactoryBeanCache.get(CxfRsEndpointUtils
                 .getEffectiveAddress(exchange, ((CxfRsEndpoint) getEndpoint()).getAddress()));
         Bus bus = ((CxfRsEndpoint) getEndpoint()).getBus();
         // We need to apply the bus setting from the CxfRsEndpoint which is not use the default bus
@@ -299,7 +299,7 @@ public class CxfRsProducer extends DefaultAsyncProducer {
 
     protected void invokeHttpClient(Exchange exchange) throws Exception {
         Message inMessage = exchange.getIn();
-        JAXRSClientFactoryBean cfb = clientFactoryBeanCache.get(CxfEndpointUtils
+        JAXRSClientFactoryBean cfb = clientFactoryBeanCache.get(CxfRsEndpointUtils
                 .getEffectiveAddress(exchange, ((CxfRsEndpoint) getEndpoint()).getAddress()));
         Bus bus = ((CxfRsEndpoint) getEndpoint()).getBus();
         // We need to apply the bus setting from the CxfRsEndpoint which is not use the default bus
@@ -424,7 +424,7 @@ public class CxfRsProducer extends DefaultAsyncProducer {
         String methodName = inMessage.getHeader(CxfConstants.OPERATION_NAME, String.class);
         Client target = null;
 
-        JAXRSClientFactoryBean cfb = clientFactoryBeanCache.get(CxfEndpointUtils
+        JAXRSClientFactoryBean cfb = clientFactoryBeanCache.get(CxfRsEndpointUtils
                 .getEffectiveAddress(exchange, ((CxfRsEndpoint) getEndpoint()).getAddress()));
         Bus bus = ((CxfRsEndpoint) getEndpoint()).getBus();
         // We need to apply the bus setting from the CxfRsEndpoint which is not use the default bus
