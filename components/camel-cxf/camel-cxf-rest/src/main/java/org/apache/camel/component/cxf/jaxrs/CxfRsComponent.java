@@ -89,7 +89,15 @@ public class CxfRsComponent extends HeaderFilterStrategyComponent implements SSL
                         CxfRsEndpointFactoryBean.class);
                 factory = getCamelContext().getInjector().newInstance(clazz);
             } else {
-                factory = new DefaultCxfRsEndpointFactoryBean();
+                try {
+                    //try spring first
+                    Class<CxfRsEndpointFactoryBean> clazz = getCamelContext().getClassResolver()
+                        .resolveMandatoryClass("org.apache.camel.component.cxf.jaxrs.SpringCxfRsEndpointFactoryBean",
+                                           CxfRsEndpointFactoryBean.class);
+                    factory = getCamelContext().getInjector().newInstance(clazz);
+                } catch (Throwable ex) {
+                    factory = new DefaultCxfRsEndpointFactoryBean();
+                }
             }
             answer = factory.createEndpoint(this, remaining, bean);
 

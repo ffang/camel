@@ -23,6 +23,6 @@ public class DefaultCxfRsEndpointFactoryBean implements CxfRsEndpointFactoryBean
 
     @Override
     public CxfRsEndpoint createEndpoint(Component component, String uri, AbstractJAXRSFactoryBean bean) throws Exception {
-        return new CxfRsSpringEndpoint(component, uri, bean);
+        return new CxfRsEndpoint(component, uri, bean);
     }
 }

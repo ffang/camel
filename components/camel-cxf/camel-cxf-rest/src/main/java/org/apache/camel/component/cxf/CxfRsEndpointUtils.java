@@ -20,18 +20,13 @@ import java.lang.annotation.Annotation;
 
 import javax.xml.namespace.QName;
 
-import org.apache.camel.CamelContext;
 import org.apache.camel.CamelException;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
-import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.util.ObjectHelper;
-import org.apache.cxf.Bus;
-import org.apache.cxf.BusFactory;
-import org.apache.cxf.bus.spring.SpringBusFactory;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationContext;
 
 public final class CxfRsEndpointUtils {
     private static final Logger LOG = LoggerFactory.getLogger(CxfRsEndpointUtils.class);
@@ -98,20 +93,5 @@ public final class CxfRsEndpointUtils {
         return retval;
     }
 
-    /**
-     * Create a CXF bus with either BusFactory or SpringBusFactory if Camel Context is SpringCamelContext. In the latter
-     * case, this method updates the bus configuration with the applicationContext which SpringCamelContext holds
-     * 
-     * @param context - the Camel Context
-     */
-    public static Bus createBus(CamelContext context) {
-        BusFactory busFactory = BusFactory.newInstance();
-
-        if (context instanceof SpringCamelContext) {
-            SpringCamelContext springCamelContext = (SpringCamelContext) context;
-            ApplicationContext applicationContext = springCamelContext.getApplicationContext();
-            busFactory = new SpringBusFactory(applicationContext);
-        }
-        return busFactory.createBus();
-    }
+    
 }
