@@ -82,7 +82,7 @@
         </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
-            <artifactId>camel-cxf-transport</artifactId>
+            <artifactId>camel-cxf-spring-transport</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>

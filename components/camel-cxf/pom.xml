@@ -39,6 +39,7 @@
         <module>camel-cxf-soap</module>
         <module>camel-cxf-spring-common</module>
         <module>camel-cxf-spring-rest</module>
+        <module>camel-cxf-spring-transport</module>
     </modules>
 
 
