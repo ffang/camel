@@ -26,14 +26,11 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.CamelException;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
-import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.cxf.Bus;
 import org.apache.cxf.BusFactory;
-import org.apache.cxf.bus.spring.SpringBusFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationContext;
 
 public final class CxfEndpointUtils {
     private static final Logger LOG = LoggerFactory.getLogger(CxfEndpointUtils.class);
@@ -54,31 +51,8 @@ public final class CxfEndpointUtils {
         return qName;
     }
 
-    // only used by test currently
-    public static QName getPortName(final CxfEndpoint endpoint) {
-        QName answer = endpoint.getPortNameAsQName();
-        if (answer == null) {
-            String portLocalName = getCxfEndpointPropertyValue((CxfSpringEndpoint) endpoint, CxfConstants.PORT_LOCALNAME);
-            String portNamespace = getCxfEndpointPropertyValue((CxfSpringEndpoint) endpoint, CxfConstants.PORT_NAMESPACE);
-            if (portLocalName != null) {
-                answer = new QName(portNamespace, portLocalName);
-            }
-        }
-        return answer;
-    }
-
-    // only used by test currently
-    public static QName getServiceName(final CxfEndpoint endpoint) {
-        QName answer = endpoint.getServiceNameAsQName();
-        if (answer == null) {
-            String serviceLocalName = getCxfEndpointPropertyValue((CxfSpringEndpoint) endpoint, CxfConstants.SERVICE_LOCALNAME);
-            String serviceNamespace = getCxfEndpointPropertyValue((CxfSpringEndpoint) endpoint, CxfConstants.SERVICE_NAMESPACE);
-            if (serviceLocalName != null) {
-                answer = new QName(serviceNamespace, serviceLocalName);
-            }
-        }
-        return answer;
-    }
+    
+   
 
     public static boolean hasWebServiceAnnotation(Class<?> cls) {
         return hasAnnotation(cls, WebService.class) || hasAnnotation(cls, WebServiceProvider.class);
@@ -108,11 +82,7 @@ public final class CxfEndpointUtils {
         }
     }
 
-    // only used by test currently
-    public static String getCxfEndpointPropertyValue(CxfSpringEndpoint endpoint, String property) {
-        return (String) endpoint.getProperties().get(property);
-    }
-
+   
     /**
      * Get effective address for a client to invoke a service. It first looks for the
      * {@link org.apache.camel.Exchange#DESTINATION_OVERRIDE_URL} in the IN message header. If the header is not found,
@@ -141,11 +111,7 @@ public final class CxfEndpointUtils {
     public static Bus createBus(CamelContext context) {
         BusFactory busFactory = BusFactory.newInstance();
 
-        if (context instanceof SpringCamelContext) {
-            SpringCamelContext springCamelContext = (SpringCamelContext) context;
-            ApplicationContext applicationContext = springCamelContext.getApplicationContext();
-            busFactory = new SpringBusFactory(applicationContext);
-        }
+        
         return busFactory.createBus();
     }
 }

@@ -19,13 +19,20 @@ package org.apache.camel.component.cxf;
 import javax.xml.namespace.QName;
 import javax.xml.ws.Provider;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
+import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.cxf.Bus;
+import org.apache.cxf.BusFactory;
 import org.apache.cxf.bus.spring.BusWiringBeanFactoryPostProcessor;
+import org.apache.cxf.bus.spring.SpringBusFactory;
 import org.apache.cxf.endpoint.Client;
 import org.apache.cxf.frontend.ClientFactoryBean;
 import org.apache.cxf.frontend.ServerFactoryBean;
 import org.apache.cxf.jaxws.JaxWsServerFactoryBean;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
@@ -34,6 +41,8 @@ import org.springframework.context.ApplicationContextAware;
  * Defines the <a href="http://camel.apache.org/cxf.html">CXF Endpoint</a>
  */
 public class CxfSpringEndpoint extends CxfEndpoint implements ApplicationContextAware {
+    
+    private static final Logger LOG = LoggerFactory.getLogger(CxfSpringEndpoint.class);
 
     private String beanId;
     private ApplicationContext applicationContext;
@@ -127,7 +136,7 @@ public class CxfSpringEndpoint extends CxfEndpoint implements ApplicationContext
         }
 
         // create server factory bean
-        // Shouldn't use CxfEndpointUtils.getServerFactoryBean(cls) as it is for
+        // Shouldn't use CxfSpringEndpointUtils.getServerFactoryBean(cls) as it is for
         // CxfSoapComponent
         ServerFactoryBean answer = null;
 
@@ -138,7 +147,7 @@ public class CxfSpringEndpoint extends CxfEndpoint implements ApplicationContext
             } else {
                 ObjectHelper.notNull(cls, CxfConstants.SERVICE_CLASS);
             }
-        } else if (CxfEndpointUtils.hasWebServiceAnnotation(cls)) {
+        } else if (CxfSpringEndpointUtils.hasWebServiceAnnotation(cls)) {
             answer = new JaxWsServerFactoryBean();
         } else {
             answer = new ServerFactoryBean();
@@ -255,6 +264,31 @@ public class CxfSpringEndpoint extends CxfEndpoint implements ApplicationContext
 
     public ApplicationContext getApplicationContext() {
         return applicationContext;
+    }
+
+    public Bus getBus() {
+        if (bus == null) {
+            bus = createBus(getCamelContext());
+            this.createBus = true;
+            LOG.debug("Using DefaultBus {}", bus);
+        }
+
+        if (!getBusHasBeenCalled.getAndSet(true) && defaultBus) {
+            BusFactory.setDefaultBus(bus);
+            LOG.debug("Set bus {} as thread default bus", bus);
+        }
+        return bus;
+    }
+
+    private Bus createBus(CamelContext context) {
+        BusFactory busFactory = BusFactory.newInstance();
+
+        if (context instanceof SpringCamelContext) {
+            SpringCamelContext springCamelContext = (SpringCamelContext) context;
+            ApplicationContext applicationContext = springCamelContext.getApplicationContext();
+            busFactory = new SpringBusFactory(applicationContext);
+        }
+        return busFactory.createBus();
     }
 
 }

@@ -23,8 +23,8 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.component.cxf.CxfComponent;
 import org.apache.camel.component.cxf.CxfEndpoint;
-import org.apache.camel.component.cxf.CxfEndpointUtils;
 import org.apache.camel.component.cxf.CxfSpringEndpoint;
+import org.apache.camel.component.cxf.CxfSpringEndpointUtils;
 import org.apache.camel.component.cxf.DataFormat;
 import org.apache.camel.test.spring.junit5.CamelSpringTestSupport;
 import org.junit.jupiter.api.Test;
@@ -84,9 +84,9 @@ public class CxfEndpointUtilsWithSpringTest extends CamelSpringTestSupport {
         assertEquals(DataFormat.RAW, endpoint.getDataFormat().dealias(), "The cxf endpoint's DataFromat should be RAW");
 
         endpoint = (CxfSpringEndpoint) createEndpoint("cxf:bean:testPropertiesEndpoint");
-        service = CxfEndpointUtils.getServiceName(endpoint);
+        service = CxfSpringEndpointUtils.getServiceName(endpoint);
         assertEquals(SERVICE_NAME, service, "We should get the right service name");
-        QName port = CxfEndpointUtils.getPortName(endpoint);
+        QName port = CxfSpringEndpointUtils.getPortName(endpoint);
         assertEquals(PORT_NAME, port, "We should get the right endpoint name");
     }
 

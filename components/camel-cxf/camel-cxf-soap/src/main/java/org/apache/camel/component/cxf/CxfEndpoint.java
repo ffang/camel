@@ -131,7 +131,7 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
     protected Bus bus;
 
     protected volatile boolean createBus;
-    private final AtomicBoolean getBusHasBeenCalled = new AtomicBoolean();
+    protected final AtomicBoolean getBusHasBeenCalled = new AtomicBoolean();
 
     private BindingConfiguration bindingConfig;
     private DataBinding dataBinding;
@@ -184,7 +184,7 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
     @UriParam(label = "advanced")
     private HeaderFilterStrategy headerFilterStrategy;
     @UriParam(label = "advanced")
-    private boolean defaultBus;
+    protected boolean defaultBus;
     @UriParam(label = "logging")
     private boolean loggingFeatureEnabled;
     @UriParam(label = "logging", defaultValue = "" + AbstractLoggingInterceptor.DEFAULT_LIMIT)
@@ -946,7 +946,19 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
 
     public Bus getBus() {
         if (bus == null) {
-            bus = CxfEndpointUtils.createBus(getCamelContext());
+            CamelContext context = getCamelContext();
+            if (context.getClass().getName().endsWith("SpringCamelContext")) {
+                try {
+                    Class<?> cxfSpringEndpintUtilClazz = Class.forName("org.apache.camel.component.cxf.CxfSpringEndpointUtils");
+                    Method method = cxfSpringEndpintUtilClazz.getMethod("createBus", CamelContext.class);
+                    bus = (Bus)method.invoke(null, context);
+                } catch (Exception ex) {
+                    LOG.warn("Error creating Cxf Bus from SpringCamelContext. This exception will be ignored.", ex);
+                    bus = CxfEndpointUtils.createBus(getCamelContext());
+                }
+            } else {
+                bus = CxfEndpointUtils.createBus(getCamelContext());
+            }
             this.createBus = true;
             LOG.debug("Using DefaultBus {}", bus);
         }
