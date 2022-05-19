@@ -82,12 +82,12 @@
         </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
-            <artifactId>camel-cxf-transport</artifactId>
+            <artifactId>camel-cxf-common</artifactId>
+            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
-            <artifactId>camel-cxf-common</artifactId>
-            <version>${project.version}</version>
+            <artifactId>camel-cxf-transport</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
@@ -342,12 +342,6 @@
                                 <frontEnd>jaxws21</frontEnd>
                             </defaultOptions>
                             <wsdlOptions>
-                                <wsdlOption>
-                                    <wsdl>${basedir}/src/test/resources/mtom.wsdl</wsdl>
-                                </wsdlOption>
-                                <wsdlOption>
-                                    <wsdl>${basedir}/src/test/resources/hello_world_wssec.wsdl</wsdl>
-                                </wsdlOption>
                                 <wsdlOption>
                                     <wsdl>${basedir}/src/test/resources/MultiPartTest.wsdl</wsdl>
                                 </wsdlOption>
