@@ -14,30 +14,29 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.cxf.common.header;
+package org.apache.camel.component.cxf.transport.message;
 
-import java.util.List;
-
-import org.apache.camel.spi.HeaderFilterStrategy.Direction;
-import org.apache.cxf.headers.Header;
+import org.apache.camel.Exchange;
+import org.apache.camel.spi.HeaderFilterStrategy;
+import org.apache.cxf.message.Message;
 
 /**
- * Filter the wire message headers from one CXF endpoint to another CXF endpoint
+ * A Strategy to bind a Camel exchange to a CXF message used by {@link CxfBeanDestination}.
  */
-public interface MessageHeaderFilter {
+public interface CxfMessageMapper {
 
     /**
-     * @return a list of binding name spaces that this relay can service
+     * Create a CXF {@link Message} from a Camel exchange.
      */
-    List<String> getActivationNamespaces();
+    Message createCxfMessageFromCamelExchange(
+            Exchange camelExchange,
+            HeaderFilterStrategy headerFilterStrategy);
 
     /**
-     * This method filters (removes) headers from the given header list. <i>Out</i> direction refers to processing
-     * headers from a Camel message to an CXF message. <i>In</i> direction is the reverse direction.
-     * 
-     * @param direction the direction of the processing
-     * @param headers   the origin list of headers
+     * Given a CXF out/response Message, this method propagates response headers to a Camel exchange.
      */
-    void filter(Direction direction, List<Header> headers);
+    void propagateResponseHeadersToCamel(
+            Message cxfMessage, Exchange camelExchange,
+            HeaderFilterStrategy headerFilterStrategy);
 
 }

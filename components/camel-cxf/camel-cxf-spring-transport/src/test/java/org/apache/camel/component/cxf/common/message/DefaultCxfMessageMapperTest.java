@@ -24,6 +24,7 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.component.cxf.transport.CamelTransportConstants;
+import org.apache.camel.component.cxf.transport.message.DefaultCxfMessageMapper;
 import org.apache.camel.spi.HeaderFilterStrategy;
 import org.apache.cxf.common.security.SimplePrincipal;
 import org.apache.cxf.message.ExchangeImpl;

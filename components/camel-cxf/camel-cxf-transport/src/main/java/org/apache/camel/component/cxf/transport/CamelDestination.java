@@ -27,7 +27,7 @@ import org.apache.camel.FailedToCreateConsumerException;
 import org.apache.camel.NoSuchEndpointException;
 import org.apache.camel.Processor;
 import org.apache.camel.component.cxf.common.header.CxfHeaderHelper;
-import org.apache.camel.component.cxf.common.message.DefaultCxfMessageMapper;
+import org.apache.camel.component.cxf.transport.message.DefaultCxfMessageMapper;
 import org.apache.camel.spi.HeaderFilterStrategy;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.ObjectHelper;

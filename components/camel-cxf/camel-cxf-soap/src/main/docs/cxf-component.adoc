@@ -228,7 +228,7 @@ default value remain the same, but it is a property of
 
 [source,xml]
 -------------------------------------------------------------------------------------------------------
-<bean id="dropAllMessageHeadersStrategy" class="org.apache.camel.component.cxf.common.header.CxfHeaderFilterStrategy">
+<bean id="dropAllMessageHeadersStrategy" class="org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy">
 
     <!--  Set relayHeaders to false to drop all SOAP headers -->
     <property name="relayHeaders" value="false"/>
@@ -253,7 +253,7 @@ defined Message Header Filters:
 
 [source,xml]
 -------------------------------------------------------------------------------------------------------
-<bean id="customMessageFilterStrategy" class="org.apache.camel.component.cxf.common.header.CxfHeaderFilterStrategy">
+<bean id="customMessageFilterStrategy" class="org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy">
     <property name="messageHeaderFilters">
         <list>
             <!--  SoapMessageHeaderFilter is the built in filter.  It can be removed by omitting it. -->
