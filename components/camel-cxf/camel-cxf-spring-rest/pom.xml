@@ -33,6 +33,7 @@
     <description>Camel CXF REST Spring support</description>
 
     <properties>
+        <firstVersion>3.18.0</firstVersion>
         <camel.osgi.import.defaults />
         <camel.osgi.import>
             !org.springframework.boot.*,
