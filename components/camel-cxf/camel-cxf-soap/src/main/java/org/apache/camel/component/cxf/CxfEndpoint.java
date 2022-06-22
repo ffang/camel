@@ -604,7 +604,7 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
     /**
      * Create a CXF client object
      */
-    Client createClient() throws Exception {
+    protected Client createClient() throws Exception {
 
         // get service class
         if (getDataFormat().equals(DataFormat.POJO)) {
@@ -645,7 +645,7 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
         return client;
     }
 
-    void checkName(Object value, String name) {
+    public void checkName(Object value, String name) {
         if (ObjectHelper.isEmpty(value)) {
             LOG.warn("The {} of {} is empty, cxf will try to load the first one in wsdl for you.", name,
                     this.getEndpointUri());
@@ -655,7 +655,7 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
     /**
      * Create a CXF server factory bean
      */
-    ServerFactoryBean createServerFactoryBean() throws Exception {
+    protected ServerFactoryBean createServerFactoryBean() throws Exception {
 
         Class<?> cls = null;
         if (getDataFormat() == DataFormat.POJO) {
@@ -953,7 +953,7 @@ public class CxfEndpoint extends DefaultEndpoint implements AsyncEndpoint, Heade
             CamelContext context = getCamelContext();
             if (context.getClass().getName().endsWith("SpringCamelContext")) {
                 try {
-                    Class<?> cxfSpringEndpintUtilClazz = Class.forName("org.apache.camel.component.cxf.CxfSpringEndpointUtils");
+                    Class<?> cxfSpringEndpintUtilClazz = Class.forName("org.apache.camel.component.cxf.spring.jaxws.CxfSpringEndpointUtils");
                     Method method = cxfSpringEndpintUtilClazz.getMethod("createBus", CamelContext.class);
                     bus = (Bus)method.invoke(null, context);
                 } catch (Exception ex) {

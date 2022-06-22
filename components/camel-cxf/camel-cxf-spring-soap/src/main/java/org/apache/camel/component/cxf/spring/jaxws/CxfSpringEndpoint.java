@@ -14,12 +14,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.cxf;
+package org.apache.camel.component.cxf.spring.jaxws;
 
 import javax.xml.namespace.QName;
 import javax.xml.ws.Provider;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.component.cxf.CxfComponent;
+import org.apache.camel.component.cxf.CxfEndpoint;
+import org.apache.camel.component.cxf.WSDLServiceFactoryBean;
 import org.apache.camel.component.cxf.common.DataFormat;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.spring.SpringCamelContext;
@@ -62,7 +65,7 @@ public class CxfSpringEndpoint extends CxfEndpoint implements ApplicationContext
      * Create a CXF Client
      */
     @Override
-    Client createClient() throws Exception {
+    protected Client createClient() throws Exception {
 
         // get service class
         Class<?> cls = getServiceClass();
@@ -123,7 +126,7 @@ public class CxfSpringEndpoint extends CxfEndpoint implements ApplicationContext
      * Create a service factory bean
      */
     @Override
-    ServerFactoryBean createServerFactoryBean() throws Exception {
+    protected ServerFactoryBean createServerFactoryBean() throws Exception {
 
         // get service class
         Class<?> cls = getServiceClass();
