@@ -14,9 +14,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.cxf.jaxrs;
+package org.apache.camel.component.cxf.spring.jaxrs;
 
 import org.apache.camel.Component;
+import org.apache.camel.component.cxf.jaxrs.CxfRsEndpoint;
+import org.apache.camel.component.cxf.jaxrs.CxfRsEndpointFactoryBean;
 import org.apache.cxf.jaxrs.AbstractJAXRSFactoryBean;
 
 public class SpringCxfRsEndpointFactoryBean implements CxfRsEndpointFactoryBean {
