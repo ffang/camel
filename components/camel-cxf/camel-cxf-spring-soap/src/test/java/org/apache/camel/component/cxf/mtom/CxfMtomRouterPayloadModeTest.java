@@ -27,7 +27,7 @@ import javax.xml.ws.Holder;
 import javax.xml.ws.soap.SOAPBinding;
 
 import org.apache.camel.CamelContext;
-import org.apache.camel.component.cxf.CXFTestSupport;
+import org.apache.camel.component.cxf.common.CXFTestSupport;
 import org.apache.camel.cxf.mtom_feature.Hello;
 import org.apache.camel.cxf.mtom_feature.HelloService;
 import org.junit.jupiter.api.AfterEach;

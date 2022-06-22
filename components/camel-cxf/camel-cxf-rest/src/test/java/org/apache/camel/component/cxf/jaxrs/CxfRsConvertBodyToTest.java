@@ -19,7 +19,7 @@ package org.apache.camel.component.cxf.jaxrs;
 import javax.ws.rs.core.Response;
 
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.component.cxf.CXFTestSupport;
+import org.apache.camel.component.cxf.common.CXFTestSupport;
 import org.apache.camel.component.cxf.jaxrs.testbean.Customer;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit5.CamelTestSupport;

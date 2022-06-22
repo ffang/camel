@@ -20,6 +20,7 @@ import javax.xml.namespace.QName;
 import javax.xml.ws.Provider;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.component.cxf.common.DataFormat;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.util.ObjectHelper;

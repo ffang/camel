@@ -50,7 +50,7 @@ public final class CxfConverterLoader implements TypeConverterLoader, CamelConte
             (type, exchange, value) -> org.apache.camel.component.cxf.converter.CxfConverter.soapMessageToString((javax.xml.soap.SOAPMessage) value, exchange));
         addTypeConverter(registry, javax.xml.namespace.QName.class, java.lang.String.class, false,
             (type, exchange, value) -> org.apache.camel.component.cxf.converter.CxfConverter.toQName((java.lang.String) value));
-        addTypeConverter(registry, org.apache.camel.component.cxf.DataFormat.class, java.lang.String.class, false,
+        addTypeConverter(registry, org.apache.camel.component.cxf.common.DataFormat.class, java.lang.String.class, false,
             (type, exchange, value) -> org.apache.camel.component.cxf.converter.CxfConverter.toDataFormat((java.lang.String) value));
         addTypeConverter(registry, org.apache.cxf.message.MessageContentsList.class, java.lang.Object[].class, false,
             (type, exchange, value) -> org.apache.camel.component.cxf.converter.CxfConverter.toMessageContentsList((java.lang.Object[]) value));

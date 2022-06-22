@@ -33,11 +33,11 @@ public class CxfEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "cookiehandler":
         case "cookieHandler": target.setCookieHandler(property(camelContext, org.apache.camel.http.base.cookie.CookieHandler.class, value)); return true;
         case "cxfbinding":
-        case "cxfBinding": target.setCxfBinding(property(camelContext, org.apache.camel.component.cxf.CxfBinding.class, value)); return true;
+        case "cxfBinding": target.setCxfBinding(property(camelContext, org.apache.camel.component.cxf.common.CxfBinding.class, value)); return true;
         case "cxfconfigurer":
         case "cxfConfigurer": target.setCxfConfigurer(property(camelContext, org.apache.camel.component.cxf.CxfConfigurer.class, value)); return true;
         case "dataformat":
-        case "dataFormat": target.setDataFormat(property(camelContext, org.apache.camel.component.cxf.DataFormat.class, value)); return true;
+        case "dataFormat": target.setDataFormat(property(camelContext, org.apache.camel.component.cxf.common.DataFormat.class, value)); return true;
         case "defaultbus":
         case "defaultBus": target.setDefaultBus(property(camelContext, boolean.class, value)); return true;
         case "defaultoperationname":
@@ -104,11 +104,11 @@ public class CxfEndpointConfigurer extends PropertyConfigurerSupport implements 
         case "cookiehandler":
         case "cookieHandler": return org.apache.camel.http.base.cookie.CookieHandler.class;
         case "cxfbinding":
-        case "cxfBinding": return org.apache.camel.component.cxf.CxfBinding.class;
+        case "cxfBinding": return org.apache.camel.component.cxf.common.CxfBinding.class;
         case "cxfconfigurer":
         case "cxfConfigurer": return org.apache.camel.component.cxf.CxfConfigurer.class;
         case "dataformat":
-        case "dataFormat": return org.apache.camel.component.cxf.DataFormat.class;
+        case "dataFormat": return org.apache.camel.component.cxf.common.DataFormat.class;
         case "defaultbus":
         case "defaultBus": return boolean.class;
         case "defaultoperationname":

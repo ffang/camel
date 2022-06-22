@@ -21,7 +21,7 @@ import javax.xml.transform.TransformerException;
 import org.w3c.dom.Element;
 
 import org.apache.camel.Converter;
-import org.apache.camel.component.cxf.CxfPayload;
+import org.apache.camel.component.cxf.common.CxfPayload;
 import org.apache.camel.converter.jaxp.DomConverter;
 
 // This converter is used to show how to override the CxfPayload default toString converter

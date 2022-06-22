@@ -19,7 +19,7 @@ package org.apache.camel.component.cxf.wsrm;
 import java.net.URL;
 
 import org.apache.camel.CamelContext;
-import org.apache.camel.component.cxf.CXFTestSupport;
+import org.apache.camel.component.cxf.common.CXFTestSupport;
 import org.apache.cxf.bus.spring.SpringBusFactory;
 import org.apache.cxf.common.classloader.ClassLoaderUtils;
 import org.apache.cxf.frontend.ClientFactoryBean;

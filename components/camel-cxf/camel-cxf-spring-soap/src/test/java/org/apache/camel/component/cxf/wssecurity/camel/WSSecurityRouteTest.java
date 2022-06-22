@@ -20,7 +20,7 @@ import java.net.URL;
 
 import javax.xml.ws.BindingProvider;
 
-import org.apache.camel.component.cxf.CXFTestSupport;
+import org.apache.camel.component.cxf.common.CXFTestSupport;
 import org.apache.camel.component.cxf.wssecurity.server.CxfServer;
 import org.apache.camel.hello_world_soap_http.Greeter;
 import org.apache.camel.hello_world_soap_http.GreeterService;

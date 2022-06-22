@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.cxf;
+package org.apache.camel.component.cxf.common;
 
 import org.apache.cxf.logging.FaultListener;
 import org.apache.cxf.message.Message;
