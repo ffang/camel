@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.cxf.transport.spring;
+package org.apache.camel.component.cxf.spring.transport;
 
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;

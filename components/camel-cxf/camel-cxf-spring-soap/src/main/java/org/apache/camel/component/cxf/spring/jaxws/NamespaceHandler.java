@@ -14,14 +14,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.cxf.transport.spring;
+package org.apache.camel.component.cxf.spring.jaxws;
 
-import org.apache.camel.component.cxf.transport.CamelDestination;
+import org.apache.cxf.configuration.spring.StringBeanDefinitionParser;
+import org.springframework.beans.factory.xml.NamespaceHandlerSupport;
 
-public class CamelDestinationDefinitionParser extends AbstractCamelContextBeanDefinitionParser {
+public class NamespaceHandler extends NamespaceHandlerSupport {
 
-    public CamelDestinationDefinitionParser() {
-        setBeanClass(CamelDestination.class);
+    @Override
+    public void init() {
+        registerBeanDefinitionParser("cxfEndpoint", new CxfEndpointBeanDefinitionParser());
+        registerBeanDefinitionParser("schemaLocation", new StringBeanDefinitionParser());
     }
 
 }
