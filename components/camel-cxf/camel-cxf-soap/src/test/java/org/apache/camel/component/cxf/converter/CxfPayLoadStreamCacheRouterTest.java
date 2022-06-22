@@ -20,7 +20,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.StreamCache;
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.component.cxf.CxfSimpleRouterTest;
+import org.apache.camel.component.cxf.jaxws.CxfSimpleRouterTest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

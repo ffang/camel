@@ -20,11 +20,11 @@ import javax.xml.namespace.QName;
 import javax.xml.ws.Provider;
 
 import org.apache.camel.CamelContext;
-import org.apache.camel.component.cxf.CxfComponent;
-import org.apache.camel.component.cxf.CxfEndpoint;
-import org.apache.camel.component.cxf.WSDLServiceFactoryBean;
 import org.apache.camel.component.cxf.common.DataFormat;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
+import org.apache.camel.component.cxf.jaxws.CxfComponent;
+import org.apache.camel.component.cxf.jaxws.CxfEndpoint;
+import org.apache.camel.component.cxf.jaxws.WSDLServiceFactoryBean;
 import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.cxf.Bus;
@@ -65,7 +65,7 @@ public class CxfSpringEndpoint extends CxfEndpoint implements ApplicationContext
      * Create a CXF Client
      */
     @Override
-    protected Client createClient() throws Exception {
+    public Client createClient() throws Exception {
 
         // get service class
         Class<?> cls = getServiceClass();
@@ -76,7 +76,7 @@ public class CxfSpringEndpoint extends CxfEndpoint implements ApplicationContext
 
         if (getWsdlURL() == null && cls == null) {
             // no WSDL and serviceClass specified, set our default serviceClass
-            setServiceClass(org.apache.camel.component.cxf.DefaultSEI.class.getName());
+            setServiceClass(org.apache.camel.component.cxf.jaxws.DefaultSEI.class.getName());
             setDefaultOperationNamespace(CxfConstants.DISPATCH_NAMESPACE);
             setDefaultOperationName(CxfConstants.DISPATCH_DEFAULT_OPERATION_NAMESPACE);
             if (getDataFormat().equals(DataFormat.PAYLOAD)) {
@@ -134,7 +134,7 @@ public class CxfSpringEndpoint extends CxfEndpoint implements ApplicationContext
         if (getWsdlURL() == null && cls == null) {
             // no WSDL and serviceClass specified, set our default serviceClass
             if (getDataFormat().equals(DataFormat.PAYLOAD)) {
-                setServiceClass(org.apache.camel.component.cxf.DefaultPayloadProviderSEI.class.getName());
+                setServiceClass(org.apache.camel.component.cxf.jaxws.DefaultPayloadProviderSEI.class.getName());
             }
             cls = getServiceClass();
         }

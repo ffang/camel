@@ -22,9 +22,9 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Consumer;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
-import org.apache.camel.component.cxf.CxfComponent;
-import org.apache.camel.component.cxf.CxfEndpoint;
 import org.apache.camel.component.cxf.common.DataFormat;
+import org.apache.camel.component.cxf.jaxws.CxfComponent;
+import org.apache.camel.component.cxf.jaxws.CxfEndpoint;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +40,7 @@ public class CxfEndpointUtilsTest {
     protected static final QName PORT_NAME = new QName("http://www.example.com/test", "PortName");
 
     private static final String CXF_BASE_URI = "cxf://http://www.example.com/testaddress"
-                                               + "?serviceClass=org.apache.camel.component.cxf.HelloService"
+                                               + "?serviceClass=org.apache.camel.component.cxf.jaxws.HelloService"
                                                + "&portName={http://www.example.com/test}PortName"
                                                + "&serviceName={http://www.example.com/test}ServiceName"
                                                + "&defaultBus=true";

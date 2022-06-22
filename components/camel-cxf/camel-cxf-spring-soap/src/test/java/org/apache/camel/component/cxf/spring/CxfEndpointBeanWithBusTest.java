@@ -17,8 +17,8 @@
 package org.apache.camel.component.cxf.spring;
 
 import org.apache.camel.CamelContext;
-import org.apache.camel.component.cxf.CxfEndpoint;
 import org.apache.camel.component.cxf.common.CXFTestSupport;
+import org.apache.camel.component.cxf.jaxws.CxfEndpoint;
 import org.apache.cxf.ext.logging.LoggingInInterceptor;
 import org.apache.cxf.interceptor.Interceptor;
 import org.junit.jupiter.api.Test;
