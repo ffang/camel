@@ -176,6 +176,11 @@ public class XmlSignerProcessor extends XmlSignatureProcessor {
     private static final String SHA224 = "sha224";
     private static final String SHA1 = "sha1";
     private static final String RIPEMD160 = "ripemd160";
+    // PQC algorithm URI fragments (provisional; draft-ietf-xmlsec-pqc-sigalg)
+    private static final String ML_DSA_87 = "ml-dsa-87";
+    private static final String ML_DSA_65 = "ml-dsa-65";
+    private static final String ML_DSA = "ml-dsa";
+    private static final String SLH_DSA = "slh-dsa";
 
     private static final String HTTP_WWW_W3_ORG_2001_04_XMLDSIG_MORE_SHA224 = "http://www.w3.org/2001/04/xmldsig-more#sha224"; // see RFC 4051
 
@@ -853,6 +858,14 @@ public class XmlSignerProcessor extends XmlSignatureProcessor {
                     result = DigestMethod.SHA512;
                 } else if (signatureAlgorithm.contains(RIPEMD160)) {
                     return DigestMethod.RIPEMD160;
+                } else if (signatureAlgorithm.contains(ML_DSA_87) || signatureAlgorithm.contains(ML_DSA_65)) {
+                    // ML-DSA-65 and ML-DSA-87 pair with SHA-512 reference digest
+                    result = DigestMethod.SHA512;
+                } else if (signatureAlgorithm.contains(ML_DSA)) {
+                    // ML-DSA-44 and future variants default to SHA-256 reference digest
+                    result = DigestMethod.SHA256;
+                } else if (signatureAlgorithm.contains(SLH_DSA)) {
+                    result = DigestMethod.SHA256;
                 }
             }
         }

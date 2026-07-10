@@ -26,9 +26,11 @@ import java.security.KeyStore;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.Security;
 import java.security.cert.Certificate;
 import java.security.spec.InvalidKeySpecException;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Map;
 
 import javax.crypto.KeyGenerator;
@@ -65,6 +67,10 @@ import org.apache.xml.security.keys.KeyInfo;
 import org.apache.xml.security.utils.Constants;
 import org.apache.xml.security.utils.EncryptionConstants;
 import org.apache.xml.security.utils.XMLUtils;
+import org.bouncycastle.jcajce.SecretKeyWithEncapsulation;
+import org.bouncycastle.jcajce.spec.KEMExtractSpec;
+import org.bouncycastle.jcajce.spec.KEMGenerateSpec;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,6 +78,13 @@ import org.slf4j.LoggerFactory;
 public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat, DataFormatName, CamelContextAware {
 
     private static final Logger LOG = LoggerFactory.getLogger(XMLSecurityDataFormat.class);
+
+    /** ML-KEM-512 key encapsulation URI (W3C XML Security Algorithms; xmldsig-more). */
+    public static final String ML_KEM_512 = "http://www.w3.org/2021/04/xmldsig-more#ml-kem-512";
+    /** ML-KEM-768 key encapsulation URI (W3C XML Security Algorithms; xmldsig-more). */
+    public static final String ML_KEM_768 = "http://www.w3.org/2021/04/xmldsig-more#ml-kem-768";
+    /** ML-KEM-1024 key encapsulation URI (W3C XML Security Algorithms; xmldsig-more). */
+    public static final String ML_KEM_1024 = "http://www.w3.org/2021/04/xmldsig-more#ml-kem-1024";
 
     private String xmlCipherAlgorithm;
     private String keyCipherAlgorithm;
@@ -286,7 +299,9 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
         // and covert that to XML
         Document document = exchange.getContext().getTypeConverter().convertTo(Document.class, exchange, is);
 
-        if (null != keyCipherAlgorithm
+        if (isMLKEM()) {
+            encryptWithKEM(exchange, document, stream);
+        } else if (null != keyCipherAlgorithm
                 && (keyCipherAlgorithm.equals(XMLCipher.RSA_v1dot5) || keyCipherAlgorithm.equals(XMLCipher.RSA_OAEP)
                         || keyCipherAlgorithm.equals(XMLCipher.RSA_OAEP_11))) {
             encryptAsymmetric(exchange, document, stream);
@@ -347,6 +362,90 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
             dataEncryptionKey.destroy();
         } catch (DestroyFailedException ex) {
             LOG.debug("Error destroying key: {}", ex.getMessage());
+        }
+    }
+
+    /**
+     * Encrypts the document using ML-KEM key encapsulation (FIPS 203).
+     * <p>
+     * A fresh KEM encapsulation is performed against the recipient's public key. The shared secret becomes the
+     * content-encryption key (CEK); the KEM ciphertext is stored in an {@code <EncryptedKey>} element embedded in the
+     * {@code <KeyInfo>} of the {@code <EncryptedData>}.
+     * <p>
+     * Requires BouncyCastle 1.81+ on the classpath.
+     */
+    private void encryptWithKEM(Exchange exchange, Document document, OutputStream stream) throws Exception {
+        String alias = getRecipientKeyAlias();
+        if (alias == null) {
+            throw new IllegalStateException("The recipient's key alias must be defined for ML-KEM encryption.");
+        }
+        if (trustStore == null && null != keyOrTrustStoreParameters) {
+            trustStore = keyOrTrustStoreParameters.createKeyStore();
+            trustStorePassword = keyOrTrustStoreParameters.getPassword();
+        }
+        if (trustStore == null) {
+            throw new IllegalStateException("A trust store must be defined for ML-KEM encryption.");
+        }
+        ensureBouncyCastleProvider();
+
+        String password = keyPassword != null ? keyPassword : trustStorePassword;
+        PublicKey recipientPublicKey = (PublicKey) getPublicKey(trustStore, alias, password);
+        if (recipientPublicKey == null) {
+            throw new IllegalStateException(
+                    "No public key for alias [" + alias + "] exists in the configured trust store.");
+        }
+
+        // KEM encapsulation: produces a shared secret (CEK) and ciphertext stored in EncryptedKey
+        KeyGenerator kemGen = KeyGenerator.getInstance(kemJcaAlgorithm(), "BC");
+        kemGen.init(new KEMGenerateSpec(recipientPublicKey, "AES"));
+        SecretKeyWithEncapsulation encapsulation = (SecretKeyWithEncapsulation) kemGen.generateKey();
+        SecretKey cek = new SecretKeySpec(encapsulation.getEncoded(), "AES");
+        byte[] kemCiphertext = encapsulation.getEncapsulation();
+
+        // Encrypt the body content with the KEM-derived CEK
+        XMLCipher xmlCipher = XMLCipher.getInstance(xmlCipherAlgorithm);
+        xmlCipher.init(XMLCipher.ENCRYPT_MODE, cek);
+
+        // Attach the EncryptedKey to the EncryptedData KeyInfo before serialisation
+        org.apache.xml.security.keys.KeyInfo keyInfo
+                = new org.apache.xml.security.keys.KeyInfo(document);
+        keyInfo.addUnknownElement(buildKEMEncryptedKeyElement(document, kemCiphertext));
+        xmlCipher.getEncryptedData().setKeyInfo(keyInfo);
+
+        Document encryptedDocument;
+        if (secureTag.equalsIgnoreCase("")) {
+            encryptedDocument = xmlCipher.doFinal(document, document.getDocumentElement());
+        } else {
+            try (XPathBuilder xpathBuilder = new XPathBuilder(secureTag)) {
+                xpathBuilder.setNamespaceContext(getNamespaceContext());
+                NodeList nodeList = xpathBuilder.evaluate(exchange, NodeList.class);
+                for (int i = 0; i < nodeList.getLength(); i++) {
+                    Node node = nodeList.item(i);
+                    document = node.getOwnerDocument();
+                    // Rebuild KeyInfo for each node (same ciphertext, different document context)
+                    org.apache.xml.security.keys.KeyInfo nodeKeyInfo
+                            = new org.apache.xml.security.keys.KeyInfo(document);
+                    nodeKeyInfo.addUnknownElement(buildKEMEncryptedKeyElement(document, kemCiphertext));
+                    xmlCipher.getEncryptedData().setKeyInfo(nodeKeyInfo);
+                    Document temp = xmlCipher.doFinal(document, (Element) node, getSecureTagContents());
+                    document.importNode(temp.getDocumentElement().cloneNode(true), true);
+                }
+                encryptedDocument = document;
+            }
+        }
+
+        try {
+            DOMSource source = new DOMSource(encryptedDocument);
+            InputStream sis = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, source);
+            IOHelper.copy(sis, stream);
+        } finally {
+            stream.close();
+        }
+
+        try {
+            cek.destroy();
+        } catch (DestroyFailedException ex) {
+            LOG.debug("Error destroying KEM-derived key: {}", ex.getMessage());
         }
     }
 
@@ -412,6 +511,77 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
         return keystore.getKey(alias, password.toCharArray());
     }
 
+    private boolean isMLKEM() {
+        return ML_KEM_512.equals(keyCipherAlgorithm)
+                || ML_KEM_768.equals(keyCipherAlgorithm)
+                || ML_KEM_1024.equals(keyCipherAlgorithm);
+    }
+
+    private String kemJcaAlgorithm() {
+        if (ML_KEM_512.equals(keyCipherAlgorithm)) {
+            return "ML-KEM-512";
+        }
+        if (ML_KEM_1024.equals(keyCipherAlgorithm)) {
+            return "ML-KEM-1024";
+        }
+        return "ML-KEM-768";
+    }
+
+    private void ensureBouncyCastleProvider() {
+        if (Security.getProvider("BC") == null) {
+            Security.insertProviderAt(new BouncyCastleProvider(), 2);
+        }
+    }
+
+    /**
+     * Builds a bare {@code <xenc:EncryptedKey>} DOM element holding the ML-KEM ciphertext. This element is embedded
+     * directly in the {@code <KeyInfo>} of the {@code <EncryptedData>}.
+     */
+    private Element buildKEMEncryptedKeyElement(Document doc, byte[] kemCiphertext) {
+        String ns = EncryptionConstants.EncryptionSpecNS;
+        String prefix = "xenc";
+
+        Element encryptedKey = doc.createElementNS(ns, prefix + ":EncryptedKey");
+
+        Element encryptionMethod = doc.createElementNS(ns, prefix + ":EncryptionMethod");
+        encryptionMethod.setAttributeNS(null, "Algorithm", keyCipherAlgorithm);
+        encryptedKey.appendChild(encryptionMethod);
+
+        Element cipherData = doc.createElementNS(ns, prefix + ":CipherData");
+        Element cipherValue = doc.createElementNS(ns, prefix + ":CipherValue");
+        cipherValue.setTextContent(Base64.getEncoder().encodeToString(kemCiphertext));
+        cipherData.appendChild(cipherValue);
+        encryptedKey.appendChild(cipherData);
+
+        return encryptedKey;
+    }
+
+    /**
+     * Finds the {@code <EncryptedKey>} element matching our {@code keyCipherAlgorithm} and returns the raw KEM
+     * ciphertext bytes (base64-decoded {@code <CipherValue>}).
+     */
+    private byte[] extractKEMCiphertext(Document doc) {
+        NodeList encKeyList = doc.getElementsByTagNameNS(
+                EncryptionConstants.EncryptionSpecNS, EncryptionConstants._TAG_ENCRYPTEDKEY);
+        for (int i = 0; i < encKeyList.getLength(); i++) {
+            Element encKey = (Element) encKeyList.item(i);
+            NodeList methods = encKey.getElementsByTagNameNS(
+                    EncryptionConstants.EncryptionSpecNS, EncryptionConstants._TAG_ENCRYPTIONMETHOD);
+            if (methods.getLength() > 0) {
+                String alg = ((Element) methods.item(0)).getAttribute("Algorithm");
+                if (keyCipherAlgorithm.equals(alg)) {
+                    NodeList cipherValues = encKey.getElementsByTagNameNS(
+                            EncryptionConstants.EncryptionSpecNS, EncryptionConstants._TAG_CIPHERVALUE);
+                    if (cipherValues.getLength() > 0) {
+                        String b64 = cipherValues.item(0).getTextContent().trim();
+                        return Base64.getDecoder().decode(b64);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     private void encrypt(
             Exchange exchange, Document document, OutputStream stream, Key dataEncryptionKey,
             XMLCipher keyCipher, Key keyEncryptionKey)
@@ -463,7 +633,9 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
             ((StreamCache) body).reset();
         }
 
-        if (null != keyCipherAlgorithm
+        if (isMLKEM()) {
+            return decodeWithKEM(exchange, encodedDocument);
+        } else if (null != keyCipherAlgorithm
                 && (keyCipherAlgorithm.equals(XMLCipher.RSA_v1dot5) || keyCipherAlgorithm.equals(XMLCipher.RSA_OAEP)
                         || keyCipherAlgorithm.equals(XMLCipher.RSA_OAEP_11))) {
             return decodeWithAsymmetricKey(exchange, encodedDocument);
@@ -537,6 +709,83 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
         }
 
         return ret;
+    }
+
+    /**
+     * Decrypts a document that was encrypted with an ML-KEM key encapsulation mechanism (FIPS 203).
+     * <p>
+     * Extracts the KEM ciphertext from {@code <EncryptedKey>}, decapsulates it with the recipient's private key to
+     * recover the content-encryption key (CEK), then uses the CEK to decrypt the {@code <EncryptedData>} via XMLCipher.
+     * Secure validation is disabled because the DOM path uses raw KEM ciphertext (via {@code KEMExtractSpec}) rather
+     * than the standard Cipher.UNWRAP_MODE path that Santuario's algorithm registry expects.
+     */
+    private Object decodeWithKEM(Exchange exchange, Document encodedDocument) throws Exception {
+        if (keyStore == null && null != keyOrTrustStoreParameters) {
+            keyStore = keyOrTrustStoreParameters.createKeyStore();
+            keyStorePassword = keyOrTrustStoreParameters.getPassword();
+        }
+        if (keyStore == null) {
+            throw new IllegalStateException("A key store must be defined for ML-KEM decryption.");
+        }
+        ensureBouncyCastleProvider();
+
+        String password = keyPassword != null ? keyPassword : keyStorePassword;
+        PrivateKey recipientPrivateKey = getPrivateKey(keyStore, recipientKeyAlias, password);
+        if (recipientPrivateKey == null) {
+            throw new IllegalStateException(
+                    "No private key for alias [" + recipientKeyAlias + "] exists in the configured key store.");
+        }
+
+        byte[] kemCiphertext = extractKEMCiphertext(encodedDocument);
+        if (kemCiphertext == null) {
+            throw new IllegalStateException(
+                    "No <EncryptedKey> element with Algorithm [" + keyCipherAlgorithm + "] found in the document.");
+        }
+
+        // KEM decapsulation: recover the shared secret (CEK)
+        KeyGenerator kemGen = KeyGenerator.getInstance(kemJcaAlgorithm(), "BC");
+        kemGen.init(new KEMExtractSpec(recipientPrivateKey, kemCiphertext, "AES"));
+        SecretKeyWithEncapsulation recovered = (SecretKeyWithEncapsulation) kemGen.generateKey();
+        SecretKey cek = new SecretKeySpec(recovered.getEncoded(), "AES");
+
+        // Decrypt the document content using the recovered CEK
+        XMLCipher xmlCipher = XMLCipher.getInstance();
+        xmlCipher.setSecureValidation(false);
+
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try {
+            Document decryptedDocument;
+            if (secureTag.equalsIgnoreCase("")) {
+                xmlCipher.init(XMLCipher.DECRYPT_MODE, cek);
+                decryptedDocument = xmlCipher.doFinal(encodedDocument, encodedDocument.getDocumentElement());
+            } else {
+                decryptedDocument = encodedDocument;
+                try (XPathBuilder xpathBuilder = new XPathBuilder(secureTag)) {
+                    xpathBuilder.setNamespaceContext(getNamespaceContext());
+                    NodeList nodeList = xpathBuilder.evaluate(exchange, NodeList.class);
+                    for (int i = 0; i < nodeList.getLength(); i++) {
+                        Node node = nodeList.item(i);
+                        decryptedDocument = node.getOwnerDocument();
+                        xmlCipher.init(XMLCipher.DECRYPT_MODE, cek);
+                        Document temp = xmlCipher.doFinal(decryptedDocument, (Element) node, getSecureTagContents());
+                        decryptedDocument.importNode(temp.getDocumentElement().cloneNode(true), true);
+                    }
+                }
+            }
+            DOMSource source = new DOMSource(decryptedDocument);
+            InputStream sis = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, source);
+            IOHelper.copy(sis, bos);
+        } finally {
+            bos.close();
+        }
+
+        try {
+            cek.destroy();
+        } catch (DestroyFailedException ex) {
+            LOG.debug("Error destroying KEM-derived key: {}", ex.getMessage());
+        }
+
+        return bos.toByteArray();
     }
 
     private Object decode(
